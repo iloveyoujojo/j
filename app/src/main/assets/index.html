@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AxisLoad</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;overflow:hidden;background:#07090e;color:#e8edf6;font:17px "Roboto Condensed",sans-serif-condensed,Bahnschrift,sans-serif}
+canvas{position:fixed;inset:0}
+#brand{position:fixed;left:28px;top:24px;z-index:3;font-size:18px;letter-spacing:3px;border-left:4px solid #4d8dff;padding-left:12px}
+#rail{position:fixed;left:28px;top:90px;bottom:28px;width:190px;display:none;flex-direction:column;gap:6px}
+#rail p{padding:14px;color:#66728a;border-left:2px solid #1c2433}#rail p.now{color:#fff;border-color:#4d8dff;background:linear-gradient(90deg,#4d8dff2e,transparent)}
+section{position:fixed;inset:0;display:none;place-content:center;justify-items:center;gap:18px;padding:70px 30px 30px 240px;text-align:center;overflow:auto}
+section.on{display:grid;animation:in .45s ease}@keyframes in{from{opacity:0;transform:translateX(24px)}}
+#boot{padding:0}
+h1{font-size:34px;font-weight:300}.dim{color:#7d8aa3}.err{color:#ff6b7d;min-height:22px}
+button{font:inherit;font-size:19px;color:#e8edf6;background:#121826;border:1px solid #273249;border-radius:14px;padding:14px 26px;cursor:pointer;transition:.15s}
+button:hover{border-color:#4d8dff;background:#18233a}.go{background:#2f6fed;border-color:#4d8dff}.go:hover{background:#4d8dff}
+.opts{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}.opts button{width:170px;height:150px;display:grid;place-content:center;gap:14px;justify-items:center}
+.opts button.sel{border-color:#4d8dff;background:#16284a;box-shadow:0 0 32px #2f6fed66}
+.cells{display:flex;gap:10px}.cells i{width:48px;height:60px;border-bottom:3px solid #273249;font:30px/56px monospace;font-style:normal}.cells i.f{border-color:#4d8dff}
+.pad{display:grid;grid-template-columns:repeat(3,86px);gap:10px}.pad button{padding:12px 0;font-size:24px}
+#home{place-content:start stretch;justify-items:stretch;text-align:left;padding-top:28px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.side{display:grid;gap:10px;width:230px}.side button{display:flex;gap:10px;justify-content:center;align-items:center}
+.hero{border:1px solid #273249;border-radius:22px;padding:34px;background:linear-gradient(120deg,#132042,#0d111c 65%)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid div{border:1px solid #1c2433;background:#0d111cdd;border-radius:16px;padding:18px}.grid b{display:block;font-size:24px;font-weight:300;margin-top:6px}
+#pop{position:fixed;inset:0;background:#04060bd9;display:none;place-items:center;z-index:2;text-align:center}
+#popBox{width:min(430px,90vw);background:#0d111c;border:1px solid #273249;border-radius:22px;padding:34px;display:grid;gap:16px}
+#pw{font:inherit;font-size:21px;text-align:center;padding:14px;border-radius:12px;border:1px solid #273249;background:#07090e;color:#fff}
+.spin{width:64px;height:64px;margin:auto;border-radius:50%;border:3px solid #1c2433;border-top-color:#4d8dff;animation:s .9s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+#pct{position:fixed;bottom:6%;width:100%;font-size:28px;color:#4d8dff}
+.set{width:min(520px,100%);border:1px solid #273249;border-radius:18px;background:#0d111c}
+.set label{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;border-bottom:1px solid #1c2433}
+.set input{width:24px;height:24px;accent-color:#2f6fed}.set select{font:inherit;background:#07090e;color:#fff;padding:8px;border-radius:8px}.set button{padding:8px 16px;font-size:16px}
+body.big .set,body.big p,body.big .grid{font-size:21px}
+</style></head><body><canvas id="bg"></canvas><div id="brand">Axis Team</div>
+<nav id="rail"><p>Headset</p><p>PIN</p><p>Launcher</p><p>Settings</p></nav>
+<section id="boot" class="on"><div id="pct">0%</div></section>
+<section id="headset"><h1>Choose your headset</h1><p class="dim">You only need to configure this once.</p><div class="opts"><button data-h="Quest 2" onclick="pick(this)"><svg width="62" height="34" viewBox="0 0 62 34" fill="none" stroke="#4d8dff" stroke-width="3"><path d="M10 3h42q8 0 8 8v12q0 8-8 8H42L31 22 20 31H10q-8 0-8-8V11q0-8 8-8z"/></svg>Quest 2</button><button data-h="Quest 3S" onclick="pick(this)"><svg width="62" height="34" viewBox="0 0 62 34" fill="none" stroke="#4d8dff" stroke-width="3"><path d="M10 3h42q8 0 8 8v12q0 8-8 8H42L31 22 20 31H10q-8 0-8-8V11q0-8 8-8z"/></svg>Quest 3S</button><button data-h="Quest 3" onclick="pick(this)"><svg width="62" height="34" viewBox="0 0 62 34" fill="none" stroke="#4d8dff" stroke-width="3"><path d="M10 3h42q8 0 8 8v12q0 8-8 8H42L31 22 20 31H10q-8 0-8-8V11q0-8 8-8z"/></svg>Quest 3</button></div><div class="err" id="hsErr"></div><button class="go" onclick="headsetOk()">Continue</button><p class="dim">Meta Quest Pro and other headsets are not supported</p></section>
+<section id="starting"><div class="spin"></div><h1>Starting...</h1></section>
+<section id="pin"><h1>Enter 6 digit PIN</h1><p class="dim">You only need to configure this once.</p><div class="cells" id="cells"></div><div class="err" id="pinErr"></div><div class="pad" id="pad"></div><button onclick="devOptions()">Open Developer Options</button></section>
+<section id="home"><div class="top"><div><h1>Welcome to AxisLoad</h1><p class="dim">Your launch hub for Axis</p></div>
+<div class="side"><button class="go" onclick="run()">Start</button><button onclick="nova()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>Sukisu Nova</button><button onclick="openSettings()">Settings</button></div></div>
+<div class="hero"><h1>Axis</h1><p class="dim">Developer build. Press Start to begin.</p></div>
+<div class="grid"><div>Status<b>Online</b></div><div>Headset<b id="myHs"></b></div><div>Session<b id="time">0:00</b></div></div></section>
+<section id="settings"><h1>Settings</h1><div class="set"><label>Short intro (5 seconds)<input type="checkbox" data-k="short"></label><label>Reduce background motion<input type="checkbox" data-k="calm"></label><label>Show Axis Team badge<input type="checkbox" data-k="brand"></label><label>Show session timer<input type="checkbox" data-k="timer"></label><label>Larger text<input type="checkbox" data-k="big"></label>
+<label>Headset<select id="setHs"><option>Quest 2</option><option>Quest 3S</option><option>Quest 3</option></select></label>
+<label>PIN<button onclick="changePin()">Change PIN</button></label>
+<label>Android<button onclick="devOptions()">Developer Options</button></label>
+<label>Setup<button onclick="resetAll()">Reset</button></label></div><button class="go" onclick="show('home')">Back</button></section>
+<div id="pop"><div id="popBox"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const show=id=>{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+const i={headset:0,starting:1,pin:1,home:2,settings:3}[id];$('rail').style.display='flex';[...$('rail').children].forEach((p,n)=>p.className=n===i?'now':'')};
+const c=$('bg'),x=c.getContext('2d');let W,H,booting=true,t0=performance.now();
+const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight};size();onresize=size;
+function poly(n,r,rot,col,w){x.beginPath();for(let i=0;i<=n;i++){const a=rot+i*2*Math.PI/n;x.lineTo(W/2+r*Math.cos(a),H*.42+r*Math.sin(a))}x.strokeStyle=col;x.lineWidth=w;x.stroke()}
+// random bursts: uneven jumps separated by stalls, always finishing at 20s
+const rnd=Array.from({length:18},()=>({w:.2+Math.random()**2*2,g:.1+Math.random()**3*3}));
+const sumW=rnd.reduce((n,r)=>n+r.w,0),sumG=rnd.reduce((n,r)=>n+r.g,0);
+let at=0,val=0;const bursts=rnd.map(r=>{const wait=r.w/sumW*16,gain=r.g/sumG,d=4/18;const k={s:at+wait,d,from:val,gain};at+=wait+d;val+=gain;return k});
+function progress(t){if(t>=20)return 1;let v=0;for(const k of bursts){if(t<k.s)break;const u=Math.min((t-k.s)/k.d,1);v=k.from+k.gain*u}return Math.min(v,.999)}
+function ring(cx,cy,r,a,len,w,col){x.beginPath();x.arc(cx,cy,r,a,a+len);x.lineWidth=w;x.strokeStyle=col;x.stroke()}
+function draw(now){const t=(now-t0)/1000;x.clearRect(0,0,W,H);
+x.fillStyle='#8aa0c022';for(let i=24;i<W;i+=40)for(let j=24;j<H;j+=40)x.fillRect(i,j,2,2);
+const sy=cfg.calm?-9:(t*90)%H;x.fillStyle='#4d8dff14';x.fillRect(0,sy,W,2);
+if(booting){const p=progress(cfg.short?t*4:t),R=Math.min(W,H)*.22,cx=W/2,cy=H*.42;
+ for(let i=0;i<3;i++)poly(6,R*(1+i*.22),t*(i%2?-1:1)*(.3+i*.2),i===1?'#2b4a86':'#4d8dff',3-i);
+ for(let i=0;i<60;i++){const q=i*Math.PI/30;ring(cx,cy,R*1.6,q,.012,i%5?5:12,i/60<p?'#4d8dff':'#1c2433')}
+ poly(6,R*.75,t*.25,'#2b4a86',1);
+ x.fillStyle='#ffffff';x.font=`300 ${R*.8}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.fillText('A',cx,cy);
+ const bw=Math.min(W*.6,620),bx=(W-bw)/2,by=H*.83,n=50,step=bw/n;
+ for(let i=0;i<n;i++){x.fillStyle=i<Math.floor(p*n)?'#4d8dff':'#151b27';x.fillRect(bx+i*step,by,step-3,14)}
+ $('pct').textContent=Math.floor(p*100)+'%';
+ if(p>=1){booting=false;firstScreen()}}
+requestAnimationFrame(draw)}
+
+const model=(new URLSearchParams(location.search).get('m')||'Quest 3').replace(/meta /i,'');
+let hs='',pin='',busy=false,changing=false,ticking=false;
+const load=()=>{try{return JSON.parse(localStorage.getItem('axis'))||{}}catch(e){return{}}};
+const cfg=Object.assign({short:false,calm:false,brand:true,timer:true,big:false},load());
+const save=()=>{try{localStorage.setItem('axis',JSON.stringify(cfg))}catch(e){}};
+function apply(){$('brand').style.display=cfg.brand?'':'none';$('time').parentNode.style.display=cfg.timer?'':'none';document.body.classList.toggle('big',cfg.big)}
+function enterHome(){$('myHs').textContent=cfg.hs;show('home');if(ticking)return;ticking=true;const s=Date.now();setInterval(()=>{const n=(Date.now()-s)/1000|0;$('time').textContent=(n/60|0)+':'+String(n%60).padStart(2,'0')},1000)}
+function firstScreen(){if(!cfg.hs)show('headset');else if(!cfg.pin)show('pin');else enterHome()}
+function openSettings(){document.querySelectorAll('[data-k]').forEach(i=>{i.checked=cfg[i.dataset.k];i.onchange=()=>{cfg[i.dataset.k]=i.checked;save();apply()}});
+ $('setHs').value=cfg.hs;$('setHs').onchange=()=>{cfg.hs=$('setHs').value;$('myHs').textContent=cfg.hs;save()};show('settings')}
+function changePin(){changing=true;pin='';paint();$('pinErr').textContent='';show('pin')}
+function resetAll(){try{localStorage.removeItem('axis')}catch(e){}location.reload()}
+function devOptions(){if(window.Axis)Axis.openDevOptions();else pop('<h1>Headset only</h1><p class="dim">This button works in the installed app.</p><button class="go" onclick="closePop()">Close</button>')}
+function pick(el){hs=el.dataset.h;document.querySelectorAll('.opts button').forEach(o=>o.classList.toggle('sel',o===el))}
+const det=document.querySelector(`[data-h="${model}"]`);if(det)pick(det);
+const pop=h=>{$('popBox').innerHTML=h;$('pop').style.display='grid'},closePop=()=>{$('pop').style.display='none';busy=false};
+const spin=m=>`<div class="spin"></div><h1>${m}</h1>`;
+function headsetOk(){if(!hs){$('hsErr').textContent='Choose a headset first.';return}
+ cfg.hs=hs;save();show('starting');setTimeout(firstScreen,8000)}
+const paint=()=>$('cells').innerHTML=[0,1,2,3,4,5].map(i=>`<i class="${pin[i]?'f':''}">${pin[i]?'•':''}</i>`).join('');paint();
+['1','2','3','4','5','6','7','8','9','Clear','0','Enter'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>press(k);$('pad').append(b)});
+function press(k){if(busy)return;$('pinErr').textContent='';
+ if(k==='Clear')pin='';else if(k==='Delete')pin=pin.slice(0,-1);else if(k==='Enter')return pinOk();else if(pin.length<6)pin+=k;paint()}
+onkeydown=e=>{if(!$('pin').classList.contains('on'))return;
+ if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('Delete');else if(e.key==='Enter'){e.preventDefault();press('Enter')}};
+function pinOk(){if(pin.length<6){$('pinErr').textContent='Enter all 6 numbers.';return}
+ busy=true;pop(spin('Verifying PIN...'));setTimeout(()=>{closePop();
+ if(Math.random()<.4){cfg.pin=pin;save();pin='';paint();if(changing){changing=false;openSettings()}else enterHome()}
+ else{pin='';paint();$('pinErr').textContent='PIN rejected. Try another.'}},8000)}
+function ask(err=''){pop(`<h1>No access</h1><p class="dim">Developer only test. Enter the developer password.</p><input id="pw" type="password" autocapitalize="off" autocomplete="off" onkeydown="if(event.key==='Enter')dev()"><div class="err">${err}</div><button class="go" onclick="dev()">Verify</button><button onclick="closePop()">Cancel</button>`)}
+function run(){if(busy)return;busy=true;pop(spin('Gathering files...'));setTimeout(()=>pop(spin('Initiating...')),5000);setTimeout(ask,10000)}
+function dev(){const v=$('pw').value.trim().toLowerCase();pop(spin('Verifying password...'));
+ setTimeout(()=>v==='developersonly'?pop('<h1>Thank you for developing!</h1><p>You can now play Axis.</p><button class="go" onclick="closePop()">Done</button>'):ask('Wrong password.'),8000)}
+apply();requestAnimationFrame(draw);
+function nova(){pop('<h1>Sukisu Nova</h1><p class="dim">Nothing is linked to this button yet.</p><button class="go" onclick="closePop()">Close</button>')}
+</script></body></html>
